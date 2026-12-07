@@ -5,32 +5,34 @@ Arch Linux x86_64
 1. Загружаемся с загрузочной флешки  
 
 2. Создаем разделы:  
-parted /dev/sda  
+parted /dev/nvme0n1  
 *Для просмотра текущих разделов можно использовать команду:*  
 print  
 
 3. Задаем partition table для диска:  
-*Для BIOS с MBR:*  
-mklabel msdos  
-*Разделы: swap, /home, /local/store, /:*  
-mkpart primary linux-swap 1049kiB 16.4GiB  
-mkpart primary ext4 16.4GiB 119GiB  
-mkpart primary ext4 119GiB 631GiB  
-mkpart primary ext4 631GiB 100%  
+*Для UEFI с GPT:*  
+mklabel gpt  
+*Разделы: /boot, /:*  
+mkpart ESP fat32 1MiB 1025MiB  
+set 1 esp on  
+mkpart root ext4 1025MiB 100%  
 quit  
+*Разделы /home и /local/store остаются на HDD (/dev/sda). Swap на SSD не создаём, используем zram.*  
 
 4. Форматируем разделы:  
-mkswap /dev/sda1  
-mkfs.ext4 /dev/sda5  
-mkfs.ext4 /dev/sda6  
-mkfs.ext4 /dev/sda7  
+mkfs.fat -F 32 /dev/nvme0n1p1  
+mkfs.ext4 /dev/nvme0n1p2  
+*Разделы /dev/sda5 и /dev/sda6 не форматируем.*  
 
 5. Монтируем разделы:  
-mount /dev/sda7 /mnt  
+mount /dev/nvme0n1p2 /mnt  
+mkdir -p /mnt/boot  
+mount /dev/nvme0n1p1 /mnt/boot  
+mkdir -p /mnt/home  
+mount /dev/sda5 /mnt/home  
 mkdir -p /mnt/local/store  
-mount /dev/sda5 /mnt/home/  
 mount /dev/sda6 /mnt/local/store  
-swapon /dev/sda1  
+*Swap через zram настраиваем после установки системы.*  
 
 6. Устанавливаем Linux  
 pacman -Syy  
@@ -90,9 +92,12 @@ passwd
 mkinitcpio -p linux  
 
 ### Настройка загрузчика grub:  
-pacman -S grub  
-grub-install /dev/sda  
+*Для UEFI с GPT:*  
+pacman -S grub efibootmgr  
+grub-install --target=x86_64-efi --efi-directory=/boot --bootloader-id=GRUB  
 grub-mkconfig -o /boot/grub/grub.cfg  
+*Для проверки установленного загрузчика:*  
+efibootmgr -v  
 
 ### Настройка networkmanager:  
 pacman -S networkmanager  
@@ -173,8 +178,7 @@ pacman -S wireguard-tools
 *Настройка wg*  
 pacman -S openvpn  
 pacman -S openconnect  
-pacman -S aur/hiddify  
-pacman -S xray  
+*Hiddify Установщик из [github](https://github.com/hiddify/hiddify-app)*  
 
 ### Настройка хранилища:  
 mkdir -p /local/store/  
@@ -190,19 +194,12 @@ makepkg -si
 ### Настройка OH-MY-ZSH:  
 cd  
 curl -L http://install.ohmyz.sh | sh  
-cd /usr/share/  
-sudo mkdir oh-my-zsh  
-cd  
-cd .oh-my-zsh  
-sudo cp -r ./ ~/.oh-my-zsh/  
 *Темы и плагины есть в install_my_settings.sh*  
 
 ### Настройка github:  
 mkdir -p /local/store/git/  
 cd /local/store/git/  
 git clone https://github.com/romdegtyarev/Settings.git  
-cd ./Settings/  
-./install_my_settings.sh  
 
 ### Настройка SAMBA:  
 
@@ -214,8 +211,10 @@ pacman -S aur/i3lock-color
 *Папка с настройками xorg /etc/X11/xorg.conf.d/ есть в install_my_settings.sh*  
 pacman -S lxappearance  
 *Установка темы vimix-icon-theme vimix-gtk-themes есть в install_my_settings.sh*  
-pacman -S aur/gradience
+pacman -S aur/gradience  *TODO: Not exist*  
 pacman -S aur/gtk-theme-config  
+pacman -S patch  
+pacman -S automake  
 pacman -S materia-gtk-theme  
   
 pacman -S dunst  
@@ -278,7 +277,6 @@ pacman -S ntfs-3g
 pacman -S gvfs-mtp  
 pacman -S mtpfs  
 pacman -S libmtp *Монтирование устройств*  
-pacman -S gvfs-google  
 pacman -S gvfs-nfs  
 pacman -S gvfs-smb  
   
@@ -309,30 +307,31 @@ pacman -S aur/simplescreenrecorder
 pacman -S qrencode  
 pacman -S jq  
 pacman -S gnome-calculator  
-pacman -S korganaizer  
 pacman -S evince *PDF*  
 pacman -S nsxiv  
 pacman -S gedit  
-pacman -S gedit-plugins  
+pacman -S gparted  
 pacman -S libreoffice-fresh  
   
 pacman -S telegram-desktop  
 pacman -S discord  
 pacman -S thunderbird  
 pacman -S nextcloud-talk-desktop-bin  
+pacman -S aur/elph-nova  
   
-*Eclipse Установщик или AUR*  
+*Eclipse Установщик*  
 pacman -S meld  
 pacman -S obsidian  
 pacman -S wireshark-qt  
-sudo chmod 755 /usr/bin/dumpcap  
-pacman -S aur/opencode  
-pacman -S aur/claude-code  
-npm install -g opencode-ai  
+usermod -a -G wireshark username_1  
+npm install -g @opencode/cli  
+*Opencode [Установщик](https://opencode.ai/update/api/latest/desktop/opencode/opencode-desktop-linux-x86_64.AppImage)*  
 npm i -g @openai/codex  
+*Kimi [Установщик](https://code.kimi.com/kimi-code/desktop/download/KimiCode-linux-x86_64.AppImage)*  
+curl -fsSL https://code.kimi.com/kimi-code/install.sh | bash  
+*Claude Code Установщик*  
   
 pacman -S gdb  
-pacman -S aur/clang-format-all-git  
 pacman -S python-flake8  
 pacman -S doxygen  
 pacman -S python  
@@ -350,11 +349,12 @@ docker pull postgres
 docker pull freeradius/freeradius-server  
 docker pull lfkeitel/tacacs_plus  
 docker pull python  
+*Сalendar Docker*  
+*GDB Web Docker*  
 pacman -S scapy  
 pacman -S python-scapy  
   
 pacman -S minicom  
-pacman -S mattermost-desktop  
 pacman -S virt-viewer  
   
 *Установка необходимых сертификатов*  

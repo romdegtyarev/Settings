@@ -78,7 +78,6 @@ cp /local/store/git/Settings/common/gitignoreglobal ~/.gitignoreglobal
 git config --global core.excludesfile ~/.gitignoreglobal
 ln -s /local/store/git/Settings/common/vim/vimrc ~/.vimrc
 sudo ln -s /local/store/git/Settings/common/pacman.conf /etc/pacman.conf
-ln -s /local/store/git/Settings/common/Pinta ~/.config/Pinta
 ln -s /local/store/git/Settings/common/rofi ~/.config/rofi
 ln -s /local/store/git/Settings/common/keepassxc ~/.config/keepassxc
 ln -s /local/store/git/Settings/rompc/minirc.dfl ~/.minirc.dfl
@@ -96,4 +95,4 @@ sudo systemctl enable system_info_daemon.service
 sudo ln -s /local/store/git/Settings/common/zsh/bashrc /root/.bashrc
 sudo ln -s /local/store/git/Settings/common/vim/vimrc /root/.vimrc
 sudo ln -s /local/store/git/Settings/common/zsh/zshrc_root /root/.zshrc
-
+sudo cp -r ~/.oh-my-zsh /root/
