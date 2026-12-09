@@ -216,6 +216,7 @@ pacman -S aur/gtk-theme-config
 pacman -S patch  
 pacman -S automake  
 pacman -S materia-gtk-theme  
+pacman -S webkit2gtk-4.1  
   
 pacman -S dunst  
   

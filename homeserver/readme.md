@@ -1,240 +1,166 @@
 # Система:  
-Arch Linux x86_64  
+Debian GNU/Linux 13 (trixie) x86_64  
 
 # Before start:  
-1. Загружаемся с загрузочной флешки  
-
-2. Создаем разделы:  
-parted /dev/sda  
-*Для просмотра текущих разделов можно использовать команду:*  
-print  
-
-3. Задаем partition table для диска:  
-*Для BIOS с MBR:*  
-mklabel msdos  
-*Разделы: /, swap:*  
-mkpart primary linux-swap 100MiB 9GiB  
-mkpart primary ext4 9GiB 100%  
-quit  
-
-4. Форматируем разделы:  
-mkswap /dev/sda1  
-mkfs.ext4 /dev/sda2  
-
-5. Монтируем разделы:  
-mount /dev/sda1 /mnt  
-swapon /dev/sda2  
-
-6. Устанавливаем Linux  
-pacman -Syy  
-pacman -S archlinux-keyring  
-pacman-key --init  
-pacman-key --populate archlinux  
-pacman-key --refresh-key  
-pacman-key --keyserver hkp://pgp.mit.edu --refresh-key  
-*[Информация о серверах](https://ru.wikipedia.org/wiki/%D0%A1%D0%B5%D1%80%D0%B2%D0%B5%D1%80_%D0%BA%D1%80%D0%B8%D0%BF%D1%82%D0%BE%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D1%85_%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%B9)*  
-pacstrap -i /mnt base  
-pacstrap -i /mnt linux  
-pacstrap -i /mnt linux-firmware  
-pacstrap -i /mnt base-devel  
-genfstab -U -p /mnt >> /mnt/etc/fstab  
-arch-chroot /mnt  
 
 # Start:  
-pacman -Syy  
-pacman -S archlinux-keyring  
-pacman-key --init  
-pacman-key --populate archlinux  
-pacman-key --refresh-key  
-pacman-key --keyserver hkp://pgp.mit.edu --refresh-key  
+sudo apt-get update  
+sudo apt-get upgrade  
 
 ### Настройка языка:  
-*Редактируем файл /etc/locale.gen (расскоментировав следующие строки):*  
->en_US.UTF-8 UTF-8  
-ru_RU.UTF-8 UTF-8  
-  
-*Запускаем сборку:*  
-locale-gen  
 
 ### Настройка локали:  
-echo LANG=en_US.UTF-8 > /etc/locale.conf  
-export LANG=en_US.UTF-8  
-  
-*Редактируем файл /etc/vconsole.conf (добавив следующие строки):*  
->KEYMAP=ru  
-FONT=cyr-sun16  
-  
 
 ### Настройка времени:  
 ln -sf /usr/share/zoneinfo/YOUR/TIME/ZONE /etc/localtime  
-hwclock --systohc --utc  
-pacman -S ntp  
-sudo systemctl start ntpd --now  
-sudo systemctl enable ntpd --now  
-sudo systemctl start systemd-timesyncd  
-sudo systemctl enable systemd-timesyncd  
+sudo apt-get install systemd-timesyncd  
+sudo systemctl enable --now systemd-timesyncd  
+sudo timedatectl set-ntp true  
+timedatectl status  
+timedatectl timesync-status  
 
 ### Настройка имени хост машины:  
 echo HOMESERVER > /etc/hostname  
 
 ### Настройка пароля root'a:  
-passwd  
-  
-mkinitcpio -p linux  
 
 ### Настройка загрузчика grub:  
-pacman -S grub  
-grub-install /dev/sda  
-grub-mkconfig -o /boot/grub/grub.cfg  
 
 ### Настройка networkmanager:  
-pacman -S networkmanager  
-systemctl start NetworkManager.service  
-systemctl enable NetworkManager.service  
 
 ### Reboot:  
 
 ### Настройка пользователя:  
-useradd -m -g users -G wheel username_1  
-passwd username_1  
-useradd -m -g users -G wheel username_2  
-passwd username_2  
-sudo useradd -d /dev/null -s /usr/sbin/nologin -u UID -g GID -p UPASS UNAME  
-  
-*Разрешаем пользователям состоящим в группе wheel использовать sudo (расскоментировав следующие строки):*  
->%wheel ALL=(ALL) ALL):  
-  
-EDITOR=vim visudo  
-  
-*Разрешаем pacman скачивать 32 битные библиотеки, редактируем файл /etc/pacman.conf (расскоментировав следующие строки):*  
->[multilib]  
-Include = /etc/pacman.d/mirrorlist  
-  
+adduser username_1  
+usermod -aG sudo username_1  
+adduser username_2  
+usermod -aG sudo username_2  
 
 ### Установка и настройка основных пакетов:  
-pacman -S sudo  
-pacman -S fakeroot  
-pacman -S debugedit  
-pacman -S make  
-pacman -S go  
-  
-pacman -S openssh  
-pacman -S sshfs  
-pacman -S sshpass  
-pacman -S fail2ban  
-systemctl start fail2ban.service  
-systemctl enable fail2ban.service  
-systemctl start sshd.service  
-systemctl enable sshd.service  
+apt-get install sudo  
+sudo apt-get install fail2ban 
+sudo systemctl start fail2ban.service  
+sudo systemctl enable fail2ban.service   
+sudo apt-get install sshfs  
+sudo apt-get install sshpass  
 ssh-keygen  
   
-pacman -S curl  
-pacman -S wget  
-pacman -S git  
-pacman -S gitolite  
-pacman -S vim  
-pacman -S zsh  
+sudo apt-get install git  
+sudo apt-get install lazygit  
+sudo apt-get install gitolite3  
+sudo apt-get install vim  
+sudo apt-get install zsh  
 *Сменить bash на zsh в /etc/passwd*  
-pacman -S tmux  
-pacman -S xclip  
-pacman -S htop  
-pacman -S fzf  
-  
-pacman -S ufw  
+sudo apt-get install tmux  
+sudo apt-get install xclip  
+sudo apt-get install htop  
+sudo apt-get install fzf  
+sudo apt-get install curl  
+sudo apt-get install wget  
+sudo apt-get install make  
+
+sudo apt-get install ufw  
 sudo ufw enable  
 *Настроить ufw*  
-pacman -S net-tools  
-pacman -S wireless_tools  
-pacman -S inetutils  
-pacman -S whois  
-pacman -S systemd-resolvconf  
-pacman -S nmap  
-pacman -S tcpdump  
-pacman -S iperf  
-pacman -S wireguard-tools  
+sudo apt-get install net-tools  
+sudo apt-get install wireless-tools  
+sudo apt-get install whois  
+sudo apt-get install nmap  
+sudo apt-get install tcpdump  
+sudo apt-get install iperf  
+sudo apt-get install wireguard-tools  
 *Настройка wg*  
 
 ### Настройка хранилища:  
-mkdir -p /local/store/  
-chmod -R 777 /local/store/  
-chown -R username_1:username_1 /local/store/  
+sudo mkdir -p /local/store/  
+sudo chmod -R 777 /local/store/  
+sudo chown -R username_1:username_1 /local/store/  
 
 ### Настройка YAY:  
-cd /local/store/git  
-git clone https://aur.archlinux.org/yay.git  
-cd ./yay/  
-makepkg -si  
 
 ### Настройка OH-MY-ZSH:  
 cd  
 curl -L http://install.ohmyz.sh | sh  
-cd /usr/share/  
-sudo mkdir oh-my-zsh  
-cd  
-cd .oh-my-zsh  
-sudo cp -r ./ ~/.oh-my-zsh/  
 *Темы и плагины есть в install_my_settings.sh*  
 
 ### Настройка github:  
 mkdir -p /local/store/git/  
 cd /local/store/git/  
 git clone https://github.com/romdegtyarev/Settings.git  
-cd ./Settings/  
-./install_my_settings.sh  
 
 ### Настройка SAMBA:  
-pacman -S samba  
-cd /  
+#### Установка  
+sudo apt-get install samba  
+sudo apt-get install iptables  
+
+#### Пользователи Samba  
+sudo usermod -aG users username_1  
+sudo smbpasswd -a username_1  
+
+sudo usermod -aG users username_2  
+sudo smbpasswd -a username_2  
+
+sudo adduser --disabled-login --no-create-home username_3  
+sudo usermod -aG users username_3  
+sudo smbpasswd -a username_3  
+
+#### Общая директория  
 sudo mkdir -p /samba/private  
-sudo chgrp users /samba/private  
-sudo smbpasswd -a user1  
-systemctl start smb.service  
-systemctl enable smb.service  
-  
-iptables -A INPUT -p tcp -m tcp --dport 445 –s 10.0.0.0/24 -j ACCEPT  
-iptables -A INPUT -p tcp -m tcp --dport 139 –s 10.0.0.0/24 -j ACCEPT  
-iptables -A INPUT -p udp -m udp --dport 137 –s 10.0.0.0/24 -j ACCEPT  
-iptables -A INPUT -p udp -m udp --dport 138 –s 10.0.0.0/24 -j ACCEPT  
-pacman -S iptables  
-iptables -L  
+sudo chown root:users /samba/private  
+sudo chmod 2770 /samba/private  
+
+#### Конфигурация Samba  
+sudo cp /local/store/git/Settings/common/smb.conf /etc/samba/smb.conf  
+
+#### Запуск Samba  
+sudo systemctl enable --now smbd  
+sudo systemctl restart smbd  
+
+##### SSH  
+sudo ufw allow PORT/tcp  
+
+##### Samba только из локальной сети  
+sudo ufw allow in on enp2s0 from 192.168.1.0/24 to any port 445 proto tcp  
+sudo ufw allow in on enp2s0 from 192.168.1.0/24 to any port 139 proto tcp  
+sudo ufw allow in on enp2s0 from 192.168.1.0/24 to any port 137 proto udp  
+sudo ufw allow in on enp2s0 from 192.168.1.0/24 to any port 138 proto udp  
+
+##### Политики по умолчанию  
+sudo ufw default deny incoming  
+sudo ufw default allow outgoing  
+
+##### Запуск  
+sudo ufw enable  
+sudo systemctl enable ufw  
+
+##### Проверка  
+testparm  
+sudo ufw status verbose  
+sudo ufw status numbered  
 
 ### Настройка GUI:  
-pacman -S otf-font-awesome  
-pacman -S woff2-font-awesome  
-pacman -S awesome-terminal-fonts  
-pacman -S powerline-fonts  
-pacman -S aur/noto-color-emoji-fontconfig  
-  
-pacman -S aur/neofetch  
-pacman -S sl  
+sudo apt-get install fonts-font-awesome  
+sudo apt-get install fonts-powerline  
+sudo apt-get install powerline  
 
 ### Настройка soft'a:  
-pacman -S unrar  
-pacman -S unzip  
-pacman -S zip  
-pacman -S extra/libzip  
-pacman -S docker  
-pacman -S docker-compose  
-usermod -aG docker username_1  
-systemctl start docker.service  
-systemctl enable docker.service  
+sudo apt-get install zip  
+sudo apt-get install unzip  
+sudo apt-get install unrar-free  
+sudo apt-get install docker.io  
+sudo apt-get install docker-compose  
+sudo usermod -aG docker username_1  
+sudo systemctl start docker.service  
+sudo systemctl enable docker.service  
   
-pacman -S ntfs-3g  
-pacman -S gvfs-mtp  
-pacman -S ntfsprogs  
-pacman -S mtpfs  
-pacman -S libmtp *Монтирование устройств*  
-pacman -S gvfs-nfs  
-pacman -S gvfs-smb  
-  
-pacman -S rsync  
-pacman -S acpi *Температура, Батарея*  
-pacman -S lshw  
-pacman -S usbutils  
-pacman -S nut  
-pacman -S upower  
-pacman -S minidlna  
-pacman -S aur/dump1090-git  
+sudo apt-get install rsync  
+sudo apt-get install acpi *Температура, Батарея*  
+sudo apt-get install lshw  
+sudo apt-get install usbutils  
+sudo apt-get install nut  
+sudo apt-get install upower  
+sudo apt-get install minidlna  
+sudo apt-get install readsb  
 
 ### Настройка пакетов для работы:  
 
