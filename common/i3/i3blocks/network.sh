@@ -17,9 +17,10 @@ _ETH_ () {
 }
 
 output=""
+output+=$(_ETH_ "eno1")
+output+=$(_ETH_ "enp1s0")
 output+=$(_ETH_ "enp3s0")
-output+=$(_ETH_ "enp2s0")
-output+=$(_ETH_ "enp0s20")
+output+=$(_ETH_ "enp0s20f0u1")
 echo "$output"
 
 case "$BLOCK_BUTTON" in
