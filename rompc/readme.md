@@ -344,6 +344,9 @@ pacman -S aur/debtap
 pacman -S aur/memstat  
 pacman -S sysstat  
 pacman -S tftp-hpa  
+sudo systemctl start tftpd.service  
+sudo systemctl enable tftpd.service  
+sudo ufw allow 69  
 pacman -S nfs-utils  
   
 docker pull postgres  
