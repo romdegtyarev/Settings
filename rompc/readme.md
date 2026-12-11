@@ -293,7 +293,14 @@ pacman -S bluez
 pacman -S bluez-utils  
   
 pacman -S cups  
+pacman -S cups-pk-helper  
 pacman -S system-config-printer  
+pacman -S avahi  
+pacman -S polkit-gnome  
+systemctl start cups.service  
+systemctl enable cups.service  
+systemctl start avahi-daemon.service  
+systemctl enable avahi-daemon.service  
 pacman -S aur/xerox-phaser-3020  
   
 pacman -S vlc  
