@@ -343,6 +343,7 @@ pacman -S gdb
 pacman -S python-flake8  
 pacman -S doxygen  
 pacman -S python  
+pacman -S python-pylint  
 pacman -S man-db  
 pacman -S man-pages  
 pacman -S aur/debtap  
