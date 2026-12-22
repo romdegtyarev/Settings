@@ -344,6 +344,9 @@ pacman -S python-flake8
 pacman -S doxygen  
 pacman -S python  
 pacman -S python-pylint  
+pacman -S graphviz  
+pacman -S aur/python-pyan3  
+pacman -S aur/python-pydeps  
 pacman -S man-db  
 pacman -S man-pages  
 pacman -S aur/debtap  
