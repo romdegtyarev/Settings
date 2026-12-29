@@ -175,6 +175,9 @@ sudo systemctl start snmptrapd.service
 sudo systemctl enable snmpd.service  
 sudo systemctl enable snmptrapd.service  
 pacman -S wireguard-tools  
+sudo pacman -S vnstat  
+sudo systemctl start vnstat  
+sudo systemctl enable vnstat  
 *Настройка wg*  
 pacman -S openvpn  
 pacman -S openconnect  
